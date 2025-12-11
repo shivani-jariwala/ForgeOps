@@ -1,0 +1,21 @@
+{
+  "_comment": "Maps source/header files to the service targets they affect. Used by test_runner.py for selective testing.",
+  "common/config.h": [
+    "//services:auth_service",
+    "//services:data_service"
+  ],
+  "common/logging.h": [
+    "//services:auth_service",
+    "//services:data_service",
+    "//services:logger_service"
+  ],
+  "services/auth_service.cpp": [
+    "//services:auth_service"
+  ],
+  "services/data_service.cpp": [
+    "//services:data_service"
+  ],
+  "services/logger_service.cpp": [
+    "//services:logger_service"
+  ]
+}

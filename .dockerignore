@@ -1,0 +1,6 @@
+bazel-*
+build_metrics.json
+.build_cache
+.git
+__pycache__
+*.pyc

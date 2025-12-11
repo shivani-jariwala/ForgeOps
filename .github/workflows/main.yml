@@ -1,0 +1,70 @@
+name: ForgeOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  static-analysis:
+    name: Static Analysis (cppcheck)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Run cppcheck on services/
+        run: |
+          echo "Running cppcheck with all checks enabled..."
+          cppcheck \
+            --enable=all \
+            --error-exitcode=1 \
+            --suppress=missingIncludeSystem \
+            --inline-suppr \
+            services/
+          echo "Static analysis passed."
+
+  build:
+    name: Build All Services
+    runs-on: ubuntu-latest
+    needs: static-analysis
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Bazelisk
+        run: |
+          curl -fSL https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 \
+            -o /usr/local/bin/bazel
+          chmod +x /usr/local/bin/bazel
+          bazel --version
+
+      - name: Run build orchestrator
+        run: python3 build_tools/orchestrator.py
+
+      - name: Display build metrics
+        if: always()
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          data = json.load(open("build_metrics.json"))
+          r = data[-1]
+          passed = r["targets_passed"]
+          total = r["targets_built"]
+          dur = r["total_duration_seconds"]
+          print(f"Run {r['run_id']}: {passed}/{total} passed in {dur}s")
+          PYEOF

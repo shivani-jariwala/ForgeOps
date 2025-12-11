@@ -1,0 +1,16 @@
+# Bazel
+bazel-*
+MODULE.bazel.lock
+
+# Build cache & metrics (generated at runtime)
+.build_cache/
+build_metrics.json
+test_metrics.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
